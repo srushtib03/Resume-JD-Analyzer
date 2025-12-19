@@ -3,12 +3,12 @@ import google.generativeai as genai
 import pdfplumber
 import docx2txt
 from sentence_transformers import SentenceTransformer, util
-from fpdf import FPDF  # <--- Library for PDF Generation
+from fpdf import FPDF 
 
-# --- 1. CONFIGURATION ---
+
 st.set_page_config(page_title="ResuMatch Pro", layout="wide")
 
-# --- 2. SETUP & SECRETS ---
+
 if "GOOGLE_API_KEY" in st.secrets:
     api_key = st.secrets["GOOGLE_API_KEY"]
 else:
@@ -23,7 +23,7 @@ def load_embedding_model():
 
 embed_model = load_embedding_model()
 
-# --- 3. HELPER FUNCTIONS ---
+
 def extract_text_from_file(uploaded_file):
     text = ""
     try:
@@ -45,17 +45,17 @@ def get_gemini_response(prompt):
     except Exception as e:
         return f"Error connecting to AI: {str(e)}"
 
-# [NEW FEATURE] Function to create downloadable PDF
+
 def create_pdf(text):
     pdf = FPDF()
     pdf.add_page()
     pdf.set_font("Arial", size=12)
-    # Fix for special characters (like bullets) breaking the PDF
+   
     text = text.encode('latin-1', 'replace').decode('latin-1')
     pdf.multi_cell(0, 10, txt=text)
     return pdf.output(dest='S').encode('latin-1')
 
-# --- 4. THE UI ---
+
 st.title("🚀 ResuMatch Pro: Career Suite")
 st.markdown("### Matcher | Cover Letter (PDF) | ATS Rescue")
 
@@ -69,7 +69,7 @@ with st.sidebar:
     st.markdown("### 👨‍💻 Built By Srushti Banugade")
     st.caption("Tech Stack: Streamlit, Python, Gemini Pro, SBERT")
 
-# --- 5. MAIN LOGIC ---
+
 if 'resume_text' not in st.session_state and uploaded_file:
     st.session_state.resume_text = extract_text_from_file(uploaded_file)
 
@@ -81,10 +81,10 @@ if st.session_state.get('run_analysis') and uploaded_file and jd_text:
     
     resume_text = st.session_state.resume_text
     
-    # TABS FOR FEATURES
+    
     tab1, tab2, tab3 = st.tabs(["📊 Match Report", "📝 Cover Letter (PDF)", "🛡️ ATS Rescue"])
 
-    # === TAB 1: MATCH REPORT ===
+   
     with tab1:
         st.header("Match Analysis")
         with st.spinner('Calculating...'):
@@ -111,7 +111,7 @@ if st.session_state.get('run_analysis') and uploaded_file and jd_text:
             """
             st.markdown(get_gemini_response(prompt_match))
 
-    # === TAB 2: COVER LETTER & PDF [FEATURE 1 REQUESTED] ===
+   
     with tab2:
         st.header("✍️ Cover Letter Generator")
         
@@ -132,7 +132,7 @@ if st.session_state.get('run_analysis') and uploaded_file and jd_text:
                 cl_text = get_gemini_response(cl_prompt)
                 st.session_state.cl_text = cl_text
         
-        # Show Download Button only if text exists
+        
         if 'cl_text' in st.session_state:
             st.text_area("Preview:", st.session_state.cl_text, height=400)
             
@@ -146,7 +146,7 @@ if st.session_state.get('run_analysis') and uploaded_file and jd_text:
                 mime="application/pdf"
             )
 
-    # === TAB 3: ATS RESUME OPTIMIZER [FEATURE 2 REQUESTED] ===
+    
     with tab3:
         st.header("🛡️ ATS Resume Rescue")
         st.info("The AI identifies the gap between your resume and the JD, then rewrites your 'Summary' and 'Skills' to close that gap.")
