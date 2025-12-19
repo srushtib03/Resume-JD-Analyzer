@@ -1,0 +1,10 @@
+streamlit
+pdfplumber
+docx2txt
+pandas
+matplotlib
+sentence-transformers
+scikit-learn
+wordcloud
+google-generativeai
+fpdf
